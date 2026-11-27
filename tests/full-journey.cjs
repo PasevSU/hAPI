@@ -80,8 +80,11 @@ const stage = async (name, fn) => {
 
     // ── S03: новият портал е скрит, докато не се публикува ────────────────────────
     await stage('S03 портал · създаване (private) · публично 404', async () => {
+      // По подразбиране достъпът е неограничен (`public`), затова скритият портал
+      // се заявява изрично — тестът проверява точно поведението на `private`.
       const created = await api('/admin/api/portals', 'POST', {
         slug, title: 'Пълен път', description: 'Доказателства по дело.', storage_root: storageRoot,
+        visibility: 'private',
       });
       assert.equal(created.status, 201, JSON.stringify(created.data));
       portalId = created.data.id;

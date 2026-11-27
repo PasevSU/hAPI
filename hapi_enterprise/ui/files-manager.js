@@ -1276,7 +1276,8 @@
     };
     const slug = field('slug').trim().toLowerCase();
     const title = field('title').trim();
-    const visibility = field('visibility') || 'private';
+    // По подразбиране достъпът е неограничен: без изричен избор порталът е `public`.
+    const visibility = field('visibility') || 'public';
     // Папката на портала НЕ се избира от панела (0.69.210): адресът ѝ идва от add-on-а
     // (`paths.portalRootFor(slug)`), а сървърът отказва PATCH, който я мести. Полето се чете
     // само защото стари форми/демо режимът още го подават.
@@ -2510,8 +2511,8 @@
           </div>
           <div class="field"><label>Видимост</label>
             <select name="visibility">
+              <option value="public" selected>${esc(T('portal.create.public'))}</option>
               <option value="private">${esc(T('portal.create.private'))}</option>
-              <option value="public">${esc(T('portal.create.public'))}</option>
             </select>
             <small class="hint">${esc(T('portal.create.visibilityHint'))}</small>
           </div>
