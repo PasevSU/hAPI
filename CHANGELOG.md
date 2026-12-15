@@ -8,7 +8,7 @@
 
 - **Изданието е преизградено върху структура, която отговаря на HACS.** Спрямо 0.69.247 е
   добавена само проверяваща част, без промяна в работещия код на add-on-а и интеграцията
-  (`git diff --stat v0.69.247..0.69.248`: `.github/workflows/hacs.yml`,
+  (`git diff --stat v0.69.247..v0.69.248`: `.github/workflows/hacs.yml`,
   `tests/hacs-action-audit.cjs`, `tests/hacs-structure.cjs`).
 - **Нов workflow за валидация.** `.github/workflows/hacs.yml` пуска локалния одит на HACS
   структурата (14 проверки). `hacs.json` остава само с разрешените от HACS ключове —
