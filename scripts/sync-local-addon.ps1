@@ -121,9 +121,12 @@ if ($dstVersion -ne $version) { throw "Версията в целта е $dstVer
 if ($BuildLocal) {
   $dstText = Get-Content $dstConfig -Raw
   $imageLines = [regex]::Matches($dstText, '(?m)^image:\s*.*(?:\r?\n|$)')
-  if ($imageLines.Count -ne 1) { throw "config.yaml трябва да има точно един image: ред за локално изключване; намерени $($imageLines.Count)" }
-  $dstText = [regex]::Replace($dstText, '(?m)^image:\s*.*(?:\r?\n|$)', '')
-  Set-Content -Path $dstConfig -Value $dstText -NoNewline -Encoding utf8
+  # От 0.69.247 `image:` може и да липсва (store-ът строи локално) — тогава няма какво да се трие.
+  if ($imageLines.Count -gt 1) { throw "config.yaml трябва да има най-много един image: ред за локално изключване; намерени $($imageLines.Count)" }
+  if ($imageLines.Count -eq 1) {
+    $dstText = [regex]::Replace($dstText, '(?m)^image:\s*.*(?:\r?\n|$)', '')
+    Set-Content -Path $dstConfig -Value $dstText -NoNewline -Encoding utf8
+  }
   if (Select-String -Path $dstConfig -Pattern '^image:' -Quiet) { throw 'config.yaml: image: остана включен в local-build копието' }
 }
 foreach ($file in @('Dockerfile', 'server.js', 'start.js', 'observer.js', 'instance-lock.js', 'readiness.js')) {

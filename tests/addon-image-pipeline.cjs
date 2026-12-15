@@ -43,12 +43,17 @@ const slug = field('slug');
 const imageName = field('image');
 
 // ── 1. Името на образа следва конвенцията на Home Assistant ──────────────────
+// Две валидни състояния: с `image:` (тагът е по конвенцията) или без `image:`
+// (store-ът строи локално). Второто е съзнателно за 0.69.247 — GitHub Actions е
+// заключен заради билинг и ghcr тагът за версията не е публикуван.
 assert.ok(slug, 'config.yaml има slug');
-assert.match(
-  imageName,
-  new RegExp(`^ghcr\\.io/[a-z0-9-]+/\\{arch\\}-addon-${slug}$`),
-  `image трябва да е ghcr.io/<owner>/{arch}-addon-${slug} (с малки букви): ${imageName}`,
-);
+if (imageName) {
+  assert.match(
+    imageName,
+    new RegExp(`^ghcr\\.io/[a-z0-9-]+/\\{arch\\}-addon-${slug}$`),
+    `image трябва да е ghcr.io/<owner>/{arch}-addon-${slug} (с малки букви): ${imageName}`,
+  );
+}
 
 // ── 2. Архитектурите в config.yaml и в матрицата са едни и същи ──────────────
 // Списъкът на `arch:` е осеян с коментари, затова се режат коментарите, а не се разчита на
@@ -92,6 +97,6 @@ assert.match(image, /tr '\[:upper:\]' '\[:lower:\]'/, 'owner-ът минава �
 assert.doesNotMatch(release, /build-push-action|packages: write/, 'release.yml не бива да строи образа: това е работа на addon-image.yml');
 
 console.log(
-  `PASS addon-image-pipeline: image=${imageName} · arch=${declared.join('/')} · тригери таг+main · ` +
+  `PASS addon-image-pipeline: image=${imageName || '(няма — store-ът строи локално)'} · arch=${declared.join('/')} · тригери таг+main · ` +
     'push към ghcr.io с packages:write · версия от config.yaml · release.yml само Release',
 );
