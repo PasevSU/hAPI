@@ -540,6 +540,22 @@ check('S21', 'HACS: хранилището е готово за custom repositor
 });
 
 // ── S19. Стартиране от самия архив ──────────────────────────────────────────
+const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// На Windows файловете в data/ (node:sqlite + WAL/shm) остават заключени за кратко
+// след като процесът бъде убит. Затова изтриването се повтаря с изчакване, вместо
+// да падне сценарият заради EBUSY при почистването.
+async function removeTreeWithRetry(dir) {
+  const retryable = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY']);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+      return;
+    } catch (err) {
+      if (!retryable.has(err.code) || attempt >= 40) throw err;
+      await sleepMs(150);
+    }
+  }
+}
 check('S19', 'Функционално: сървърът стартира от разархивираното издание', async () => {
   if (flag('no-boot')) return 'пропуснато (--no-boot)';
   const os = require('node:os');
@@ -575,9 +591,16 @@ check('S19', 'Функционално: сървърът стартира от �
     assert(portalCss.ok, '/portal.css не се сервира от архива');
     return `стартира на :${port}, /health OK, статичните активи се сервират`;
   } finally {
+    // Изчакваме реалното излизане на процеса, преди да трием: иначе Windows
+    // държи отворени core.sqlite / -wal / -shm и почистването пада с EBUSY.
+    const exited = new Promise((resolve) => {
+      if (child.exitCode !== null || child.signalCode !== null) return resolve();
+      child.once('exit', resolve);
+      setTimeout(resolve, 5000).unref();
+    });
     child.kill('SIGKILL');
-    await new Promise((r) => setTimeout(r, 120));
-    fs.rmSync(tmp, { recursive: true, force: true });
+    await exited;
+    await removeTreeWithRetry(tmp);
   }
 });
 

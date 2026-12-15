@@ -136,13 +136,37 @@ function walk(dirAbs, prefix, out = []) {
  * tar-а, а `verify-release` S08 падаше с „архивът има 224 файла, дървото 223“ — тоест сборката
  * можеше да публикува локален файл. Сега грешка на git СПИРА строежа с ясна причина.
  */
-function ignoredPaths(root = ROOT) {
-  const res = spawnSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '-z'], {
+function gitLsIgnored(root, prefixArgs = []) {
+  return spawnSync('git', [...prefixArgs, 'ls-files', '--others', '--ignored', '--exclude-standard', '-z'], {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
   });
+}
+
+/**
+ * Пътят на хранилището, който git сам съобщава при отказ за чужд собственик
+ * (`fatal: detected dubious ownership in repository at '<път>'`), или null.
+ * Нужен е, защото при мрежов диск/UNC git вижда ДРУГ път от този, по който е отворен
+ * проектът — напр. `A:\PROJECT\hAPI\hAPI` срещу `//192.168.50.1/HDD (at HDD)/PROJECT/hAPI/hAPI`.
+ */
+function dubiousRepositoryPath(stderr) {
+  const match = /dubious ownership in repository at '(.+)'/.exec(String(stderr || ''));
+  return match ? match[1] : null;
+}
+
+function ignoredPaths(root = ROOT) {
+  let res = gitLsIgnored(root);
   if (res.error && res.error.code === 'ENOENT') return new Set(); // git липсва — извън хранилище
+  // 0.69.246 — ИЗВЪНРЕПОЗИТОРЕН ПЪТ (мрежов диск, UNC, друга машина). Измерено: `git ls-files`
+  // отказва с „detected dubious ownership ... owned by (inconvertible)“ и целият строеж спираше на
+  // „Изграждане“ без причина в кода. Затова се пита ПАК, но само с `-c safe.directory=<път>` за
+  // ТОЧНО това хранилище: глобалната git конфигурация не се пипа, а всяка друга грешка остава
+  // fail-closed, както е описано по-горе.
+  if (res.status !== 0) {
+    const repoPath = dubiousRepositoryPath(res.stderr);
+    if (repoPath) res = gitLsIgnored(root, ['-c', 'safe.directory=' + repoPath]);
+  }
   if (res.status !== 0) {
     throw new Error(
       'release-lib: `git ls-files --others --ignored` се провали (' +

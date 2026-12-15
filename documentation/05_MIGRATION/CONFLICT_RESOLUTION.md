@@ -1,6 +1,6 @@
 # Conflict Resolution — hAPI Enterprise
 
-> **Клас:** исторически · **Замразен към:** 0.69.244
+> **Клас:** исторически · **Замразен към:** 0.69.245
 
 ## Conflict types & resolution
 

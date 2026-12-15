@@ -1,6 +1,6 @@
 # Migration Matrix — hAPI Enterprise
 
-> **Клас:** исторически · **Замразен към:** 0.69.244
+> **Клас:** исторически · **Замразен към:** 0.69.245
 
 > Maps source objects → destination objects → rules.
 

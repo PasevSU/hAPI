@@ -1,9 +1,9 @@
 {
-  "version": "0.69.244",
-  "generatedAt": "2026-11-18T01:31:47.859Z",
+  "version": "0.69.245",
+  "generatedAt": "2026-12-15T19:38:21.323Z",
   "files": {
     "start.js": "023bc3dca8352b1269fdf532c7667514c0184e2b3bc622e0c4994f70ef4ad671",
-    "server.js": "3ebde815ee49e552dc10e80d941da80fe72b9b0d02a66177eaa2bc21b1953d35",
+    "server.js": "d965c0ce6dcb2fff6e253b7c279047219052e54c7d191caf37247449be44d5a8",
     "paths.js": "034d9abfe584e90dab516e10e47a344d4dba440c2c7f2a1961e603ab3d88706e",
     "storage-preflight.js": "2e51af333c54139a45b7b4bfa1c194fc1c314a06e811850820ebcd882008384f",
     "integrity.js": "31faa40f9dedfdf46c9a3cd3cb9537ab73aafda72ea32f74bee1f7b93207a8ba",
