@@ -4,16 +4,16 @@ on:
   push:
     branches: [main]
     paths:
-      - "custom_components/**"
-      - "hacs.json"
-      - "hapi_enterprise/config.yaml"
-      - ".github/workflows/hacs.yml"
+      - 'custom_components/**'
+      - 'hacs.json'
+      - 'hapi_enterprise/config.yaml'
+      - '.github/workflows/hacs.yml'
   pull_request:
     paths:
-      - "custom_components/**"
-      - "hacs.json"
-      - "hapi_enterprise/config.yaml"
-      - ".github/workflows/hacs.yml"
+      - 'custom_components/**'
+      - 'hacs.json'
+      - 'hapi_enterprise/config.yaml'
+      - '.github/workflows/hacs.yml'
   workflow_dispatch:
 
 permissions:
@@ -30,9 +30,8 @@ jobs:
         shell: bash
         run: node tests/hacs-structure.cjs
 
-      # `topics` се игнорира, защото се задават в настройките на хранилището
-      # (home-assistant, hacs, integration), а не във файл в кода.
+      # `topics` се задават в настройките на хранилището, не във файл в кода,
+      # но хранилището има теми (home-assistant, hacs) — проверката минава без ignore.
       - uses: hacs/action@main
         with:
           category: integration
-          ignore: topics
