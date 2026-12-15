@@ -88,6 +88,30 @@ function writeVersion(version, root = ROOT) {
     const next = text.replace(marker, `window.HAPI_VERSION = '${version}'`);
     if (next !== text) fs.writeFileSync(uiData, next);
   }
+
+  // `package.json` и `package-lock.json` носят СВОЯ версия и дотук се вдигаха на ръка —
+  // при 0.69.245 и двете останаха на стара стойност. Не влизат в архивите, но подвеждат
+  // всеки, който чете метаданните на хранилището. Сменя се САМО определеният брой първи
+  // срещания (в lock файла версията на проекта стои на две места — коренът и `packages[""]`),
+  // а не всички `"version"` в дървото на зависимостите.
+  for (const [pkgFile, hits] of [
+    ['package.json', 1],
+    ['package-lock.json', 2],
+  ]) {
+    const file = path.join(root, pkgFile);
+    if (!fs.existsSync(file)) continue;
+    const text = fs.readFileSync(file, 'utf8');
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      continue; // чужд/повреден файл не се пипа
+    }
+    if (!parsed.version || parsed.version === version) continue;
+    let seen = 0;
+    const next = text.replace(/"version":\s*"[^"]*"/g, (m) => (seen++ < hits ? m.replace(/"[^"]*"$/, `"${version}"`) : m));
+    if (next !== text) fs.writeFileSync(file, next);
+  }
   return version;
 }
 
